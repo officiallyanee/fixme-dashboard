@@ -1,0 +1,7 @@
+
+Usage: make <cmd>
+
+  make help         Print this message.
+  make extract      Extract annotations from STDLIB_DIR into public/data/annotations.json.
+  make serve        Serve the static dashboard locally on PORT (default 8080).
+  make clean        Remove generated annotation data.
