@@ -2,17 +2,46 @@
   "private": true,
   "name": "www-annotations-proto",
   "version": "0.0.0",
-  "description": "Prototype dashboard for stdlib source code annotations.",
-  "main": "",
+  "description": "Dashboard for source code annotations in stdlib.",
   "license": "Apache-2.0",
   "author": {
     "name": "The Stdlib Authors",
-    "url": "https://github.com/stdlib-js/stdlib/graphs/contributors"
+    "url": "https://github.com/stdlib-js/fixme-dashboard/graphs/contributors"
   },
+  "contributors": [
+    {
+      "name": "The Stdlib Authors",
+      "url": "https://github.com/stdlib-js/fixme-dashboard/graphs/contributors"
+    }
+  ],
   "scripts": {
     "extract": "make extract",
     "serve": "make serve",
     "clean": "make clean"
+  },
+  "main": "",
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/stdlib-js/fixme-dashboard.git"
+  },
+  "homepage": "https://github.com/stdlib-js/fixme-dashboard",
+  "keywords": [
+    "stdlib",
+    "stdlib-js",
+    "stdlib.js",
+    "js-stdlib",
+    "stdlibjs",
+    "www",
+    "dashboard",
+    "todo",
+    "fixme",
+    "annotations"
+  ],
+  "bugs": {
+    "url": "https://github.com/stdlib-js/fixme-dashboard/issues"
+  },
+  "dependencies": {
+    "highlight.js": "11.12.0"
   },
   "engines": {
     "node": ">=18"

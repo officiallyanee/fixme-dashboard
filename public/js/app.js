@@ -534,7 +534,10 @@
 		lines = item.context.split( '\n' );
 		for ( i = 0; i < lines.length; i++ ) {
 			num = item.contextStart + i;
-			line = createEl( 'span', ( num === item.line ) ? 'line is-annotated' : 'line', lines[ i ] + '\n' );
+			line = createEl( 'span', ( num === item.line ) ? 'line is-annotated' : 'line' );
+
+			// Highlighted HTML is generated (and escaped) by the extractor:
+			line.innerHTML = lines[ i ] + '\n';
 			line.setAttribute( 'data-line', num );
 			code.appendChild( line );
 		}

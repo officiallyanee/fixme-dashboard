@@ -28,6 +28,12 @@ The dashboard lists every `TODO`, `FIXME`, and `OPTIMIZE` comment in [stdlib][st
 
 ## Usage
 
+To install dependencies,
+
+```bash
+$ npm install
+```
+
 To scan a local [stdlib][stdlib] repository,
 
 ```bash
@@ -52,6 +58,7 @@ and open <http://127.0.0.1:8080>.
 
 -   Filters are stored in the URL. To share a filtered list, copy the address (e.g., `?tag=FIXME&area=BLAS`).
 -   Ages are resolved using `git blame` and require the full [stdlib][stdlib] commit history.
+-   Code is highlighted using [highlight.js][highlight-js], with colors matching the [stdlib][stdlib] API documentation.
 -   The dashboard is rebuilt and deployed to GitHub Pages daily and on every push to `main`. To deploy a fork, set the GitHub Pages source to "GitHub Actions" in the repository settings.
 
 </section>
@@ -119,9 +126,11 @@ Copyright &copy; 2026. The Stdlib [Authors][stdlib-authors].
 
 [stdlib]: https://github.com/stdlib-js/stdlib
 
+[highlight-js]: https://github.com/highlightjs/highlight.js
+
 [stdlib-authors]: https://github.com/stdlib-js/stdlib/graphs/contributors
 
-[stdlib-license]: https://raw.githubusercontent.com/stdlib-js/stdlib/develop/LICENSE
+[stdlib-license]: https://raw.githubusercontent.com/stdlib-js/fixme-dashboard/main/LICENSE
 
 </section>
 
