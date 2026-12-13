@@ -32,7 +32,6 @@
 		'sort': 'file',
 		'refTs': 0,
 		'area': '',
-		'role': '',
 		'page': 1,
 		'age': '',
 		'tag': '',
@@ -187,7 +186,6 @@
 		params = new window.URLSearchParams( window.location.search );
 		state.tag = params.get( 'tag' ) || '';
 		state.area = params.get( 'area' ) || '';
-		state.role = params.get( 'role' ) || '';
 		state.age = params.get( 'age' ) || '';
 		state.q = params.get( 'q' ) || '';
 		state.sort = params.get( 'sort' ) || 'file';
@@ -221,10 +219,7 @@
 	* @param {Object} meta - dataset metadata
 	*/
 	function reconcileState( meta ) {
-		var selects;
 		var opt;
-		var key;
-		var i;
 
 		// Ignore values which can never match:
 		if ( state.tag && meta.keywords.indexOf( state.tag ) === -1 ) {
@@ -237,18 +232,11 @@
 			state.age = '';
 		}
 
-		// An area or role can legitimately drop to zero annotations, so keep the filter and show it as empty:
-		selects = {
-			'area': dom.areaSelect,
-			'role': dom.roleSelect
-		};
-		for ( i = 0; i < 2; i++ ) {
-			key = [ 'area', 'role' ][ i ];
-			if ( !hasOption( selects[ key ], state[ key ] ) ) {
-				opt = createEl( 'option', '', state[ key ] );
-				opt.value = state[ key ];
-				selects[ key ].appendChild( opt );
-			}
+		// An area can legitimately drop to zero annotations, so keep the filter and show it as empty:
+		if ( !hasOption( dom.areaSelect, state.area ) ) {
+			opt = createEl( 'option', '', state.area );
+			opt.value = state.area;
+			dom.areaSelect.appendChild( opt );
 		}
 	}
 
@@ -271,9 +259,6 @@
 		}
 		if ( state.area ) {
 			params.set( 'area', state.area );
-		}
-		if ( state.role ) {
-			params.set( 'role', state.role );
 		}
 		if ( state.age ) {
 			params.set( 'age', state.age );
@@ -448,7 +433,6 @@
 
 		if (
 			( state.area && item.area !== state.area ) ||
-			( state.role && item.role !== state.role ) ||
 			( state.age && getAgeBucket( item.touchedTs ) !== state.age )
 		) {
 			return false;
@@ -528,6 +512,78 @@
 	}
 
 	/**
+	* Creates an element displaying the source code surrounding an annotation and the commit which last changed the annotation.
+	*
+	* @private
+	* @param {Object} item - annotation record
+	* @returns {Element} created element
+	*/
+	function createContext( item ) {
+		var lines;
+		var code;
+		var line;
+		var pre;
+		var num;
+		var el;
+		var i;
+
+		el = createEl( 'div', 'context' );
+		pre = createEl( 'pre', '' );
+		pre.tabIndex = 0;
+		code = createEl( 'code', '' );
+		lines = item.context.split( '\n' );
+		for ( i = 0; i < lines.length; i++ ) {
+			num = item.contextStart + i;
+			line = createEl( 'span', ( num === item.line ) ? 'line is-annotated' : 'line', lines[ i ] + '\n' );
+			line.setAttribute( 'data-line', num );
+			code.appendChild( line );
+		}
+		pre.appendChild( code );
+		el.appendChild( pre );
+		if ( item.blameSha ) {
+			line = createEl( 'p', '', 'Last changed ' + item.touchedAt + ' in ' );
+			line.appendChild( createLink( '', item.blameSha.slice( 0, 8 ), REPO_URL + '/commit/' + encodeURIComponent( item.blameSha ) ) );
+			el.appendChild( line );
+		}
+		return el;
+	}
+
+	/**
+	* Creates a tag label and toggles the surrounding source code whenever a list item is clicked.
+	*
+	* @private
+	* @param {Element} parent - list item
+	* @param {Object} item - annotation record
+	* @returns {Element} button
+	*/
+	function createToggle( parent, item ) {
+		var context;
+		var el;
+
+		el = createEl( 'button', 'label label-' + item.tag.toLowerCase(), item.tag );
+		el.type = 'button';
+		el.setAttribute( 'aria-expanded', 'false' );
+		el.setAttribute( 'aria-label', item.tag + ': code around ' + formatDisplayLocation( item ) );
+		parent.addEventListener( 'click', function onClick( e ) {
+			// Ignore links, the source code itself, and clicks which end a text selection:
+			if (
+				e.target.closest( 'a, .context' ) ||
+				( e.target !== el && String( window.getSelection() ) )
+			) {
+				return;
+			}
+			if ( context ) {
+				context.hidden = !context.hidden;
+			} else {
+				context = createContext( item );
+				parent.appendChild( context );
+			}
+			el.setAttribute( 'aria-expanded', String( !context.hidden ) );
+		});
+		return el;
+	}
+
+	/**
 	* Creates a list item for an annotation.
 	*
 	* @private
@@ -541,7 +597,7 @@
 		var el;
 
 		el = createEl( 'li', 'annotation' );
-		el.appendChild( createEl( 'span', 'label label-' + item.tag.toLowerCase(), item.tag ) );
+		el.appendChild( createToggle( el, item ) );
 
 		// Annotations without a comment show the annotated code instead:
 		if ( item.text.indexOf( '(on) ' ) === 0 ) {
@@ -552,7 +608,7 @@
 		el.appendChild( text );
 
 		if ( item.touchedTs ) {
-			age = createLink( 'age', formatAge( item.touchedTs ), REPO_URL + '/commit/' + encodeURIComponent( item.blameSha ) );
+			age = createEl( 'span', 'age', formatAge( item.touchedTs ) );
 			age.title = 'Last changed ' + item.touchedAt;
 			el.appendChild( age );
 		}
@@ -644,9 +700,6 @@
 		dom.areaSelect.addEventListener( 'change', function onArea() {
 			setFilter( 'area', dom.areaSelect.value );
 		});
-		dom.roleSelect.addEventListener( 'change', function onRole() {
-			setFilter( 'role', dom.roleSelect.value );
-		});
 		dom.ageSelect.addEventListener( 'change', function onAge() {
 			setFilter( 'age', dom.ageSelect.value );
 		});
@@ -684,11 +737,9 @@
 			dom.ageSelect.hidden = !data.meta.ageEnabled;
 			renderSnapshot( data.meta );
 			renderOptions( dom.areaSelect, data.stats.byArea );
-			renderOptions( dom.roleSelect, data.stats.byRole );
 			reconcileState( data.meta );
 			dom.search.value = state.q;
 			dom.areaSelect.value = state.area;
-			dom.roleSelect.value = state.role;
 			dom.ageSelect.value = state.age;
 			dom.sortSelect.value = state.sort;
 			update();
@@ -708,7 +759,6 @@
 		dom.tags = byId( 'tags' );
 		dom.search = byId( 'filter-search' );
 		dom.areaSelect = byId( 'filter-area' );
-		dom.roleSelect = byId( 'filter-role' );
 		dom.ageSelect = byId( 'filter-age' );
 		dom.sortSelect = byId( 'filter-sort' );
 		dom.list = byId( 'annotations' );

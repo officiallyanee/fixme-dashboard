@@ -29,6 +29,7 @@ html[data-theme="light"] {
 	--input-border-color: #dddddd;
 	--accent-color: #009cd7;
 	--shadow-color: #ced4da;
+	--highlight-color: #fff8c5;
 	--fixme-color: #dd0000;
 	--todo-color: #0077b6;
 	--optimize-color: #008500;
@@ -44,6 +45,7 @@ html[data-theme="dark"] {
 	--input-border-color: #555960;
 	--accent-color: #00aeef;
 	--shadow-color: #1a1a1a;
+	--highlight-color: #3b3a2a;
 	--fixme-color: #ffa07a;
 	--todo-color: #00aeef;
 	--optimize-color: #abe338;
@@ -243,12 +245,37 @@ h1 {
 	gap: 0.15rem 1rem;
 	padding: 0.8rem 0;
 	border-bottom: 1px solid var(--border-color);
+	cursor: pointer;
 }
 
 .label {
+	position: relative;
+	justify-self: start;
+	align-self: start;
 	font-size: 0.8rem;
 	font-weight: 600;
 	line-height: 1.5rem;
+}
+
+/* Place the arrow in the page margin in order to keep tags aligned with the rest of the page: */
+.label::before {
+	content: "";
+	position: absolute;
+	top: 0.5rem;
+	left: -0.8rem;
+	border-top: 0.25rem solid transparent;
+	border-bottom: 0.25rem solid transparent;
+	border-left: 0.35rem solid var(--muted-color);
+	opacity: 0.5;
+}
+
+.label[aria-expanded="true"]::before {
+	transform: rotate(90deg);
+}
+
+.annotation:hover .label::before,
+.label[aria-expanded="true"]::before {
+	opacity: 1;
 }
 
 .label-fixme {
@@ -275,6 +302,11 @@ code.text,
 	font-size: 0.8rem;
 }
 
+/* Limit the clickable area of a link to its text: */
+.location {
+	justify-self: start;
+}
+
 code.text {
 	line-height: 1.5rem;
 }
@@ -291,9 +323,59 @@ code.text {
 .age {
 	grid-column: 3;
 	grid-row: 1;
+	justify-self: end;
+	align-self: start;
 	color: var(--muted-color);
 	font-size: 0.85rem;
 	line-height: 1.5rem;
+}
+
+.context {
+	grid-column: 1 / -1;
+	min-width: 0;
+	cursor: auto;
+}
+
+.context pre {
+	margin: 0.6rem 0 0;
+	padding: 0.6rem 0;
+	border: 1px solid var(--border-color);
+	border-radius: 3px;
+	overflow-x: auto;
+	font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+	font-size: 0.8rem;
+	line-height: 1.5;
+	tab-size: 4;
+}
+
+.context p {
+	margin: 0.4rem 0 0;
+	color: var(--muted-color);
+	font-size: 0.85rem;
+}
+
+.context code {
+	display: inline-block;
+	min-width: 100%;
+	font: inherit;
+}
+
+.line {
+	display: block;
+	padding-right: 1rem;
+}
+
+.line::before {
+	content: attr(data-line);
+	display: inline-block;
+	width: 3.5rem;
+	margin-right: 1rem;
+	color: var(--muted-color);
+	text-align: right;
+}
+
+.line.is-annotated {
+	background-color: var(--highlight-color);
 }
 
 .message {

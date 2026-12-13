@@ -22,7 +22,7 @@ limitations under the License.
 
 > Dashboard for source code annotations in [stdlib][stdlib].
 
-The dashboard lists every `TODO`, `FIXME`, and `OPTIMIZE` comment in [stdlib][stdlib], along with a link to its source and the time since it was last changed.
+The dashboard lists every `TODO`, `FIXME`, and `OPTIMIZE` comment in [stdlib][stdlib], along with the surrounding code, a link to its source, and the time since it was last changed.
 
 <section class="usage">
 
