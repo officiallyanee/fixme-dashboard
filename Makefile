@@ -40,9 +40,6 @@ WWW_DIR ?= $(ROOT_DIR)/public
 # Define the path to the local stdlib checkout to scan:
 STDLIB_DIR ?= $(ROOT_DIR)/_stdlib
 
-# Define the default annotation keywords:
-KEYWORDS ?= TODO,FIXME,OPTIMIZE
-
 # Define the local preview server port:
 PORT ?= 8080
 

@@ -86,11 +86,7 @@ Options:
   -h, --help             Print this message.
   --root <path>          Path to a local stdlib repository.
   --out <path>           Output file. Default: ./public/data/annotations.json.
-  --keywords <list>      Comma-separated keywords. Default: TODO,FIXME,OPTIMIZE.
   --no-age               Skip resolving annotation ages.
-  --sha <sha>            Commit to use in source links.
-  --ref <ref>            Branch or tag name to record.
-  --commit-date <date>   Commit date to record.
 ```
 
 </section>
@@ -102,7 +98,7 @@ Options:
 ### Examples
 
 ```bash
-$ node ./bin/extract --root /path/to/stdlib --keywords TODO,FIXME --no-age
+$ node ./bin/extract --root /path/to/stdlib --no-age
 ```
 
 </section>

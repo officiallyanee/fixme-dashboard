@@ -31,7 +31,7 @@ ANNOTATIONS_OUT ?= $(WWW_DIR)/data/annotations.json
 #/
 extract:
 	$(QUIET) $(MKDIR_RECURSIVE) "$(WWW_DIR)/data"
-	$(QUIET) $(NODE) "$(ROOT_DIR)/bin/extract" --root "$(STDLIB_DIR)" --keywords "$(KEYWORDS)" --out "$(ANNOTATIONS_OUT)"
+	$(QUIET) $(NODE) "$(ROOT_DIR)/bin/extract" --root "$(STDLIB_DIR)" --out "$(ANNOTATIONS_OUT)"
 
 .PHONY: extract
 

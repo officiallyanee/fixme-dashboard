@@ -45,10 +45,6 @@ function parseArgs( argv ) {
 
 	opts = {
 		'root': '',
-		'sha': '',
-		'ref': '',
-		'commitDate': '',
-		'keywords': [],
 		'age': true,
 		'out': path.resolve( __dirname, '../public/data/annotations.json' )
 	};
@@ -58,57 +54,16 @@ function parseArgs( argv ) {
 		if ( arg === '--root' && i + 1 < argv.length ) {
 			i += 1;
 			opts.root = argv[ i ];
-		} else if ( arg === '--sha' && i + 1 < argv.length ) {
-			i += 1;
-			opts.sha = argv[ i ];
-		} else if ( arg === '--ref' && i + 1 < argv.length ) {
-			i += 1;
-			opts.ref = argv[ i ];
-		} else if ( arg === '--commit-date' && i + 1 < argv.length ) {
-			i += 1;
-			opts.commitDate = argv[ i ];
-		} else if ( arg === '--keywords' && i + 1 < argv.length ) {
-			i += 1;
-			opts.keywords = parseKeywords( argv[ i ] );
 		} else if ( arg === '--out' && i + 1 < argv.length ) {
 			i += 1;
 			opts.out = path.resolve( argv[ i ] );
 		} else if ( arg === '--no-age' ) {
 			opts.age = false;
-		} else if ( arg === '--age' ) {
-			opts.age = true;
 		} else if ( arg === '--help' || arg === '-h' ) {
 			opts.help = true;
 		}
 	}
 	return opts;
-}
-
-/**
-* Splits a comma- or pipe-delimited keyword string into uppercase tokens.
-*
-* @private
-* @param {string} raw - raw keyword list
-* @returns {Array<string>} array of uppercase keywords
-*/
-function parseKeywords( raw ) {
-	var parts;
-	var out;
-	var tok;
-	var i;
-
-	if ( !raw ) {
-		return [];
-	}
-	parts = raw.split( /[,|]/ );
-	out = [];
-	for ( i = 0; i < parts.length; i++ ) {
-		tok = parts[ i ].replace( /^\s+|\s+$/g, '' ).toUpperCase();
-		if ( tok ) {
-			out.push( tok );
-		}
-	}
-	return out;
 }
 
 /**
@@ -121,6 +76,7 @@ function parseKeywords( raw ) {
 */
 function readGit( root, args ) {
 	var out;
+
 	try {
 		out = execFileSync( 'git', [ '-C', root ].concat( args ), {
 			'encoding': 'utf8',
@@ -240,18 +196,19 @@ function main() {
 
 	opts = parseArgs( process.argv );
 	if ( opts.help || !opts.root ) {
-		console.log( 'Usage: extract --root <stdlib-dir> [--sha <sha>] [--ref <ref>] [--commit-date <iso>] [--keywords TODO,FIXME,OPTIMIZE] [--no-age] [--out <file>]' ); // eslint-disable-line no-console
+		console.log( 'Usage: extract --root <stdlib-dir> [--out <file>] [--no-age]' ); // eslint-disable-line no-console
 		process.exit( ( opts.help ) ? 0 : 1 );
 	}
-	if ( !opts.sha ) {
-		opts.sha = readGit( opts.root, [ 'rev-parse', 'HEAD' ] );
+
+	// Record the scanned commit:
+	opts.sha = readGit( opts.root, [ 'rev-parse', 'HEAD' ] );
+	opts.ref = readGit( opts.root, [ 'rev-parse', '--abbrev-ref', 'HEAD' ] );
+
+	// A detached checkout has no branch name:
+	if ( !opts.ref || opts.ref === 'HEAD' ) {
+		opts.ref = 'develop';
 	}
-	if ( !opts.ref ) {
-		opts.ref = readGit( opts.root, [ 'rev-parse', '--abbrev-ref', 'HEAD' ] ) || 'develop';
-	}
-	if ( !opts.commitDate ) {
-		opts.commitDate = readGit( opts.root, [ 'show', '-s', '--format=%cI', 'HEAD' ] );
-	}
+	opts.commitDate = readGit( opts.root, [ 'show', '-s', '--format=%cI', 'HEAD' ] );
 
 	start = Date.now();
 	data = extractAnnotations( opts );

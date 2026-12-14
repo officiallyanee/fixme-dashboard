@@ -121,20 +121,7 @@ jobs:
       # Extract annotation data into static JSON:
       - name: 'Extract annotations'
         run: |
-          # Resolve the checked-out stdlib commit SHA and timestamp:
-          STDLIB_SHA=$(git -C _stdlib rev-parse HEAD)
-          STDLIB_DATE=$(git -C _stdlib show -s --format=%cI HEAD)
-
-          # Run extraction into the static data directory:
-          mkdir -p public/data
-          node ./bin/extract \
-            --root ./_stdlib \
-            --sha "$STDLIB_SHA" \
-            --ref develop \
-            --commit-date "$STDLIB_DATE" \
-            --keywords TODO,FIXME,OPTIMIZE \
-            --age \
-            --out ./public/data/annotations.json
+          node ./bin/extract --root ./_stdlib --out ./public/data/annotations.json
         timeout-minutes: 15
 
       # Append a cache-busting query string to static assets (browsers may cache files for several minutes):
