@@ -309,7 +309,8 @@ h1 {
 }
 
 .text,
-.location {
+.location,
+.location-count {
 	grid-column: 2;
 	overflow-wrap: anywhere;
 }
@@ -329,13 +330,48 @@ code.text {
 	line-height: 1.5rem;
 }
 
-.text:empty {
-	display: none;
+.text.is-empty,
+.location-count {
+	color: var(--muted-color);
 }
 
-.text:empty ~ .location {
+.location-count {
+	font-size: 0.85rem;
+}
+
+/*
+* Locations of repeated annotations.
+*/
+
+.group-items {
+	grid-column: 1 / -1;
+	margin: 0.5rem 0 0;
+	padding: 0 0 0 6.5rem;
+	list-style: none;
+	cursor: auto;
+}
+
+.group-item {
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding: 0.35rem 0;
+	border-bottom: none;
+}
+
+/* Keep the arrow in the gap to the left of the location: */
+.group-item .label {
+	grid-column: 1;
+	grid-row: 1;
+	width: 0;
+}
+
+.group-item .location {
+	grid-column: 1;
 	grid-row: 1;
 	line-height: 1.5rem;
+}
+
+.group-item .age {
+	grid-column: 2;
 }
 
 .age {
@@ -501,15 +537,24 @@ code.text {
 	}
 
 	.text,
-	.location {
+	.location,
+	.location-count {
 		grid-column: 1 / -1;
-	}
-
-	.text:empty ~ .location {
-		grid-row: auto;
 	}
 
 	.age {
 		grid-column: 2;
+	}
+
+	.tags {
+		gap: 0.25rem 1rem;
+	}
+
+	.count {
+		margin-left: 0.25rem;
+	}
+
+	.group-items {
+		padding-left: 1rem;
 	}
 }
