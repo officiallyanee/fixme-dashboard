@@ -16,101 +16,128 @@
 # limitations under the License.
 #/
 
+# Workflow name:
 name: deploy_static
 
+# Workflow triggers:
 on:
+  # Run on a daily schedule at 06:00 UTC:
   schedule:
     - cron: '0 6 * * *'
+
+  # Run on pushes targeting the main branch:
   push:
     branches:
       - main
-  workflow_dispatch:
-    inputs:
-      stdlib_ref:
-        description: 'stdlib-js/stdlib branch, tag, or commit SHA to scan'
-        required: false
-        default: 'develop'
-      keywords:
-        description: 'Comma-separated annotation keywords'
-        required: false
-        default: 'TODO,FIXME,OPTIMIZE'
-      include_age:
-        description: 'Collect git blame last-touched dates via blobless clone (true/false)'
-        required: false
-        default: 'true'
 
+  # Allow manually running this workflow from the Actions tab:
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages:
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued:
+# Note: Do NOT cancel in-progress runs as we want to allow production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
+# Workflow jobs:
 jobs:
-  build_and_deploy:
+  # Define a job for extracting annotations and deploying the static dashboard:
+  extract_and_deploy:
+    # Define a display name:
     name: 'Extract & Deploy to GitHub Pages'
+
+    # Define the type of virtual host machine:
     runs-on: ubuntu-latest
+
+    # Define environment:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
+    # Define the sequence of job steps...
     steps:
+      # Checkout the dashboard repository:
       - name: 'Checkout dashboard repository'
         # Pin action to full length commit SHA
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          # Specify whether to remove untracked files before checking out the repository:
           clean: true
-          fetch-depth: 1
-          lfs: false
 
+          # Fetch only the latest commit:
+          fetch-depth: 1
+
+          # Specify whether to download Git-LFS files:
+          lfs: false
+        timeout-minutes: 10
+
+      # Checkout the target stdlib repository:
       - name: 'Checkout stdlib-js/stdlib'
         # Pin action to full length commit SHA
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          # Specify repository to checkout:
           repository: 'stdlib-js/stdlib'
-          ref: ${{ inputs.stdlib_ref || 'develop' }}
+
+          # Branch to checkout:
+          ref: 'develop'
+
+          # Relative path under $GITHUB_WORKSPACE to place the repository:
           path: '_stdlib'
-          # NOTE: `0` is falsy in GitHub expressions, so `0` (full history) must be the fallback operand:
-          fetch-depth: ${{ inputs.include_age == 'false' && 1 || 0 }}
-          filter: ${{ inputs.include_age != 'false' && 'blob:none' || '' }}
+
+          # Fetch full commit history (needed for git blame ages):
+          fetch-depth: 0
+
+          # Omit historical blobs initially:
+          filter: 'blob:none'
+
+          # Do not persist credentials in git config:
           persist-credentials: false
+
+          # Specify whether to download Git-LFS files:
           lfs: false
         timeout-minutes: 10
 
+      # Setup Node.js environment:
       - name: 'Setup Node.js'
         # Pin action to full length commit SHA
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
+          # Specify Node.js version:
           node-version: '20'
+        timeout-minutes: 5
 
+      # Install project dependencies:
       - name: 'Install dependencies'
         run: npm ci --ignore-scripts
+        timeout-minutes: 5
 
+      # Extract annotation data into static JSON:
       - name: 'Extract annotations'
-        env:
-          INPUT_KEYWORDS: ${{ inputs.keywords || 'TODO,FIXME,OPTIMIZE' }}
-          STDLIB_REF: ${{ inputs.stdlib_ref || 'develop' }}
-          INCLUDE_AGE: ${{ inputs.include_age != 'false' && 'true' || 'false' }}
         run: |
+          # Resolve the checked-out stdlib commit SHA and timestamp:
           STDLIB_SHA=$(git -C _stdlib rev-parse HEAD)
           STDLIB_DATE=$(git -C _stdlib show -s --format=%cI HEAD)
-          AGE_FLAG="--age"
-          if [ "$INCLUDE_AGE" = "false" ]; then
-            AGE_FLAG="--no-age"
-          fi
+
+          # Run extraction into the static data directory:
           mkdir -p public/data
           node ./bin/extract \
             --root ./_stdlib \
             --sha "$STDLIB_SHA" \
-            --ref "$STDLIB_REF" \
+            --ref develop \
             --commit-date "$STDLIB_DATE" \
-            --keywords "$INPUT_KEYWORDS" \
-            "$AGE_FLAG" \
+            --keywords TODO,FIXME,OPTIMIZE \
+            --age \
             --out ./public/data/annotations.json
+        timeout-minutes: 15
 
-      # Browsers may cache each file for several minutes, so give files a new URL on every deploy in order to avoid combining files from different deploys:
+      # Append a cache-busting query string to static assets (browsers may cache files for several minutes):
       - name: 'Version static assets'
         run: |
           VERSION="${GITHUB_RUN_ID}"
@@ -118,18 +145,23 @@ jobs:
           sed -i "s#'\./data/annotations\.json'#'./data/annotations.json?v=${VERSION}'#" public/js/app.js
           grep -q "app.js?v=${VERSION}" public/index.html
           grep -q "annotations.json?v=${VERSION}" public/js/app.js
+        timeout-minutes: 5
 
+      # Setup the GitHub Pages environment:
       - name: 'Setup Pages'
-        # Pin action to full length commit SHA
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        timeout-minutes: 5
 
+      # Upload the artifact:
       - name: 'Upload artifact'
-        # Pin action to full length commit SHA
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          # Path to upload:
           path: './public'
+        timeout-minutes: 5
 
+      # Deploy to GitHub Pages:
       - name: 'Deploy to GitHub Pages'
         id: deployment
-        # Pin action to full length commit SHA
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        timeout-minutes: 10
