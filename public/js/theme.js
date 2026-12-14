@@ -16,6 +16,9 @@
 * limitations under the License.
 */
 
+/**
+* Applies the saved or preferred color theme before the page renders, so that the page does not flash the wrong theme.
+*/
 (function mainWrapper() {
 	'use strict';
 
@@ -24,7 +27,7 @@
 	// Apply the theme before the page renders in order to avoid a flash of the wrong theme:
 	try {
 		theme = window.localStorage.getItem( 'stdlib-annotations-theme' );
-	} catch ( err ) {
+	} catch ( err ) { // eslint-disable-line no-unused-vars
 		// Ignore storage errors in restricted environments.
 	}
 	if ( !theme && window.matchMedia && window.matchMedia( '(prefers-color-scheme: dark)' ).matches ) {

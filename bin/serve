@@ -22,9 +22,9 @@
 
 // MODULES //
 
-var fs = require( 'fs' );
+var readFile = require( 'fs' ).readFile;
 var path = require( 'path' );
-var http = require( 'http' );
+var createServer = require( 'http' ).createServer;
 
 
 // VARIABLES //
@@ -80,8 +80,8 @@ function parseArgs( argv ) {
 * @param {Object} res - HTTP response
 */
 function handleRequest( rootDir, req, res ) {
-	var reqPath;
 	var filePath;
+	var reqPath;
 	var ext;
 
 	reqPath = ( req.url || '/' ).split( '?' )[ 0 ];
@@ -90,13 +90,17 @@ function handleRequest( rootDir, req, res ) {
 	}
 	filePath = path.resolve( rootDir, '.' + reqPath );
 	if ( filePath.indexOf( rootDir + path.sep ) !== 0 ) {
-		res.writeHead( 403, { 'Content-Type': 'text/plain; charset=utf-8' } );
+		res.writeHead( 403, {
+			'Content-Type': 'text/plain; charset=utf-8'
+		});
 		res.end( 'Forbidden' );
 		return;
 	}
-	fs.readFile( filePath, function onRead( err, data ) {
+	readFile( filePath, function onRead( err, data ) {
 		if ( err ) {
-			res.writeHead( 404, { 'Content-Type': 'text/plain; charset=utf-8' } );
+			res.writeHead( 404, {
+				'Content-Type': 'text/plain; charset=utf-8'
+			});
 			res.end( 'Not Found' );
 			return;
 		}
@@ -125,11 +129,11 @@ function main() {
 	var opts;
 
 	opts = parseArgs( process.argv );
-	server = http.createServer( function onRequest( req, res ) {
+	server = createServer( function onRequest( req, res ) {
 		handleRequest( opts.dir, req, res );
 	});
 	server.listen( opts.port, '127.0.0.1', function onListen() {
-		console.log( 'Serving %s at http://127.0.0.1:%d', opts.dir, opts.port );
+		console.log( 'Serving %s at http://127.0.0.1:%d', opts.dir, opts.port ); // eslint-disable-line no-console
 	});
 }
 
