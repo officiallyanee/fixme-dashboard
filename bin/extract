@@ -24,9 +24,9 @@
 
 var fs = require( 'fs' );
 var path = require( 'path' );
-var execFileSync = require( 'child_process' ).execFileSync;
 var extractAnnotations = require( './../lib/extract.js' );
 var enrichWithBlame = require( './../lib/blame.js' );
+var readGit = require( './../lib/git.js' ).readGit;
 
 
 // FUNCTIONS //
@@ -64,28 +64,6 @@ function parseArgs( argv ) {
 		}
 	}
 	return opts;
-}
-
-/**
-* Executes a read-only git command in a repository root and trims stdout.
-*
-* @private
-* @param {string} root - repository root directory
-* @param {Array<string>} args - git arguments
-* @returns {string} trimmed stdout or empty string on error
-*/
-function readGit( root, args ) {
-	var out;
-
-	try {
-		out = execFileSync( 'git', [ '-C', root ].concat( args ), {
-			'encoding': 'utf8',
-			'stdio': [ 'ignore', 'pipe', 'ignore' ]
-		});
-		return out.replace( /^\s+|\s+$/g, '' );
-	} catch ( err ) { // eslint-disable-line no-unused-vars
-		return '';
-	}
 }
 
 /**
