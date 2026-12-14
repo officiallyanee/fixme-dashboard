@@ -310,8 +310,11 @@
 
 		labels = Object.keys( counts || {} );
 		labels.sort( function cmp( a, b ) {
-			var ka = areaSortKey( a );
-			var kb = areaSortKey( b );
+			var ka;
+			var kb;
+
+			ka = areaSortKey( a );
+			kb = areaSortKey( b );
 			if ( ka !== kb ) {
 				return ( ka < kb ) ? -1 : 1;
 			}

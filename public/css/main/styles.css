@@ -366,11 +366,17 @@ code.text {
 	border-bottom: none;
 }
 
-/* Keep the arrow in the gap to the left of the location: */
+/* Place the button (and its arrow) in the gap to the left of the location, sized so that its focus outline remains visible: */
 .group-item .label {
 	grid-column: 1;
 	grid-row: 1;
-	width: 0;
+	width: 1rem;
+	height: 1.5rem;
+	margin-left: -1rem;
+}
+
+.group-item .label::before {
+	left: 0.2rem;
 }
 
 .group-item .location {
