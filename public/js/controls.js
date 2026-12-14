@@ -248,7 +248,7 @@
 		if ( !needle ) {
 			return true;
 		}
-		text = [ item.tag, item.file, item.text, item.pkg, item.area ].join( '\n' );
+		text = [ item.tag, item.file, item.text, item.area ].join( '\n' );
 		return text.toLowerCase().indexOf( needle ) !== -1;
 	}
 
