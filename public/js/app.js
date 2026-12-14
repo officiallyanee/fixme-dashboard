@@ -470,6 +470,7 @@
 	* ## Notes
 	*
 	* -   A group takes the position of its first annotation in sort order.
+	* -   Annotations without text are never grouped, as they are unrelated to one another.
 	*
 	* @private
 	* @param {Array<Object>} items - sorted annotation records
@@ -485,7 +486,7 @@
 		idx = {};
 		for ( i = 0; i < items.length; i++ ) {
 			key = items[ i ].tag + '\n' + items[ i ].text;
-			if ( state.view === 'all' || !hasOwn( idx, key ) ) {
+			if ( state.view === 'all' || !items[ i ].text || !hasOwn( idx, key ) ) {
 				idx[ key ] = rows.length;
 				rows.push( [ items[ i ] ] );
 			} else {
