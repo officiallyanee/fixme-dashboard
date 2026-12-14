@@ -110,6 +110,15 @@ jobs:
             "$AGE_FLAG" \
             --out ./public/data/annotations.json
 
+      # Browsers may cache each file for several minutes, so give files a new URL on every deploy in order to avoid combining files from different deploys:
+      - name: 'Version static assets'
+        run: |
+          VERSION="${GITHUB_RUN_ID}"
+          sed -i -E "s#(\./(css|js)/[^\"?]+\.(css|js))\"#\1?v=${VERSION}\"#g" public/index.html
+          sed -i "s#'\./data/annotations\.json'#'./data/annotations.json?v=${VERSION}'#" public/js/app.js
+          grep -q "app.js?v=${VERSION}" public/index.html
+          grep -q "annotations.json?v=${VERSION}" public/js/app.js
+
       - name: 'Setup Pages'
         # Pin action to full length commit SHA
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

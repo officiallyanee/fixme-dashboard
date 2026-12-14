@@ -774,6 +774,7 @@
 	*/
 	function renderPage( max ) {
 		var start;
+		var count;
 		var frag;
 		var end;
 		var i;
@@ -793,6 +794,13 @@
 		}
 		dom.list.innerHTML = '';
 		dom.list.appendChild( frag );
+
+		// Announce the number of matching annotations to screen readers, rather than the list itself:
+		count = 0;
+		for ( i = 0; i < state.filtered.length; i++ ) {
+			count += state.filtered[ i ].length;
+		}
+		dom.status.textContent = ( count === 1 ) ? '1 annotation' : formatNumber( count ) + ' annotations';
 
 		dom.pagination.hidden = ( max === 1 );
 		dom.range.textContent = formatNumber( start+1 ) + '–' + formatNumber( end ) + ' of ' + formatNumber( state.filtered.length );
@@ -925,6 +933,7 @@
 		dom.range = byId( 'page-range' );
 		dom.next = byId( 'next-page' );
 		dom.snapshot = byId( 'snapshot' );
+		dom.status = byId( 'status' );
 
 		applyTheme( document.documentElement.getAttribute( 'data-theme' ) );
 		readQueryParams();
