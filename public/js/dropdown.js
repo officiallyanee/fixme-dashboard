@@ -22,8 +22,6 @@
 * ## Notes
 *
 * -   Each select element having a `data-dropdown` attribute is replaced by a button and a list box. The select element remains the source of truth: choosing an option sets the select element's value and fires a `change` event on it.
-* -   A `data-dropdown` value of `icon` displays only the selected option's icon in the button.
-* -   An option's `data-icon` attribute names an SVG symbol (e.g., `icon-light`) to display beside the option's text.
 * -   Setting a select element's value or options programmatically does not fire an event, so callers must then call `refreshDropdowns()`.
 */
 (function mainWrapper() {
@@ -43,22 +41,20 @@
 	// FUNCTIONS //
 
 	/**
-	* Creates an element displaying an SVG symbol.
+	* Creates the arrow shown in a dropdown's button.
 	*
 	* @private
-	* @param {string} name - symbol identifier
-	* @param {string} className - CSS class name
 	* @returns {Element} SVG element
 	*/
-	function createIcon( name, className ) {
+	function createCaret() {
 		var svg;
 		var use;
 
 		svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
 		svg.setAttribute( 'aria-hidden', 'true' );
-		svg.setAttribute( 'class', className );
+		svg.setAttribute( 'class', 'caret' );
 		use = document.createElementNS( 'http://www.w3.org/2000/svg', 'use' );
-		use.setAttribute( 'href', '#' + name );
+		use.setAttribute( 'href', '#icon-caret' );
 		svg.appendChild( use );
 		return svg;
 	}
@@ -80,12 +76,8 @@
 		dd.wrapper.hidden = select.hidden;
 
 		dd.button.innerHTML = '';
-		if ( dd.iconOnly ) {
-			dd.button.appendChild( createIcon( opt.getAttribute( 'data-icon' ), 'icon' ) );
-		} else {
-			dd.button.appendChild( ns.createEl( 'span', 'dropdown-label', opt.text ) );
-		}
-		dd.button.appendChild( createIcon( 'icon-caret', 'icon caret' ) );
+		dd.button.appendChild( ns.createEl( 'span', 'dropdown-label', opt.text ) );
+		dd.button.appendChild( createCaret() );
 		dd.button.setAttribute( 'aria-label', select.getAttribute( 'aria-label' ) + ': ' + opt.text );
 
 		dd.list.innerHTML = '';
@@ -96,10 +88,7 @@
 			li.setAttribute( 'role', 'option' );
 			li.setAttribute( 'data-index', String( i ) );
 			li.setAttribute( 'aria-selected', String( i === select.selectedIndex ) );
-			if ( opt.getAttribute( 'data-icon' ) ) {
-				li.appendChild( createIcon( opt.getAttribute( 'data-icon' ), 'icon' ) );
-			}
-			li.appendChild( ns.createEl( 'span', '', opt.text ) );
+			li.textContent = opt.text;
 			dd.list.appendChild( li );
 		}
 	}
@@ -266,7 +255,6 @@
 
 		dd = {
 			'select': select,
-			'iconOnly': ( select.getAttribute( 'data-dropdown' ) === 'icon' ),
 			'wrapper': ns.createEl( 'div', 'dropdown' ),
 			'button': ns.createEl( 'button', 'dropdown-button' ),
 			'list': ns.createEl( 'ul', 'dropdown-list' ),
@@ -275,7 +263,6 @@
 			'timer': null
 		};
 		dd.wrapper.setAttribute( 'data-for', select.id );
-		dd.wrapper.classList.toggle( 'dropdown-icon', dd.iconOnly );
 		dd.button.type = 'button';
 		dd.button.setAttribute( 'aria-haspopup', 'listbox' );
 		dd.button.setAttribute( 'aria-expanded', 'false' );

@@ -17,11 +17,12 @@
 */
 
 /**
-* Applies the color theme before the page renders, so that the page does not flash the wrong theme, and handles the theme menu.
+* Applies the color theme before the page renders, so that the page does not flash the wrong theme, and handles the theme toggle.
 *
 * ## Notes
 *
 * -   Unless a theme has been explicitly chosen, the page follows the operating system setting, including when the setting changes.
+* -   The toggle cycles through following the operating system setting, the opposite theme, and the same theme as the operating system setting, so that the first click always changes how the page looks.
 */
 (function mainWrapper() {
 	'use strict';
@@ -30,10 +31,23 @@
 
 	var STORAGE_KEY;
 	var DARK_QUERY;
+	var LABELS;
+	var button;
 	var choice;
+	var ICONS;
 
 	STORAGE_KEY = 'stdlib-annotations-theme';
 	DARK_QUERY = '(prefers-color-scheme: dark)';
+	LABELS = {
+		'auto': 'Theme: system',
+		'light': 'Theme: light',
+		'dark': 'Theme: dark'
+	};
+	ICONS = {
+		'auto': '#icon-system',
+		'light': '#icon-light',
+		'dark': '#icon-dark'
+	};
 
 
 	// FUNCTIONS //
@@ -74,17 +88,55 @@
 	}
 
 	/**
-	* Applies a theme choice to the page.
+	* Returns the theme of the operating system setting.
+	*
+	* @private
+	* @returns {string} `'light'` or `'dark'`
+	*/
+	function systemTheme() {
+		return ( window.matchMedia && window.matchMedia( DARK_QUERY ).matches ) ? 'dark' : 'light';
+	}
+
+	/**
+	* Returns the theme choice following the current choice.
+	*
+	* @private
+	* @returns {string} `'auto'`, `'light'`, or `'dark'`
+	*/
+	function nextChoice() {
+		var system;
+
+		system = systemTheme();
+		if ( choice === 'auto' ) {
+			return ( system === 'dark' ) ? 'light' : 'dark';
+		}
+		return ( choice === system ) ? 'auto' : system;
+	}
+
+	/**
+	* Applies a theme choice to the page and to the toggle.
 	*
 	* @private
 	* @param {string} value - `'auto'`, `'light'`, or `'dark'`
 	*/
 	function apply( value ) {
 		choice = value;
-		if ( value === 'auto' ) {
-			value = ( window.matchMedia && window.matchMedia( DARK_QUERY ).matches ) ? 'dark' : 'light';
+		document.documentElement.setAttribute( 'data-theme', ( value === 'auto' ) ? systemTheme() : value );
+		if ( button ) {
+			button.setAttribute( 'aria-label', LABELS[ value ] );
+			button.setAttribute( 'title', LABELS[ value ] );
+			button.querySelector( 'use' ).setAttribute( 'href', ICONS[ value ] );
 		}
-		document.documentElement.setAttribute( 'data-theme', value );
+	}
+
+	/**
+	* Switches to the next theme choice.
+	*
+	* @private
+	*/
+	function onToggle() {
+		apply( nextChoice() );
+		saveChoice( choice );
 	}
 
 	/**
@@ -99,20 +151,16 @@
 	}
 
 	/**
-	* Binds the theme menu once the page has loaded.
+	* Binds the theme toggle once the page has loaded.
 	*
 	* @private
 	*/
 	function onReady() {
-		var select;
 		var media;
 
-		select = document.getElementById( 'theme-select' );
-		select.value = choice;
-		select.addEventListener( 'change', function onChange() {
-			apply( select.value );
-			saveChoice( select.value );
-		});
+		button = document.getElementById( 'theme-toggle' );
+		button.addEventListener( 'click', onToggle );
+		apply( choice );
 		if ( window.matchMedia ) {
 			media = window.matchMedia( DARK_QUERY );
 			if ( media.addEventListener ) {
