@@ -18,13 +18,15 @@
 
 /*
 * Themes (aligned with stdlib-js/www).
+*
+* The search icon is `search` from Google Material Icons, Copyright Google LLC, licensed under the Apache License, Version 2.0 (https://github.com/google/material-design-icons).
 */
 
 html[data-theme="light"] {
 	--background-color: #ffffff;
 	--text-color: #000000;
 	--muted-color: #606060;
-	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23606060' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M16 16l5.5 5.5'/%3E%3C/svg%3E");
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23606060'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
 	--link-color: #4078c0;
 	--border-color: #eeeeee;
 	--input-border-color: #dddddd;
@@ -50,7 +52,7 @@ html[data-theme="dark"] {
 	--background-color: #222426;
 	--text-color: #f5f7f7;
 	--muted-color: #b5b5b5;
-	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b5b5b5' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M16 16l5.5 5.5'/%3E%3C/svg%3E");
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23b5b5b5'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
 	--link-color: #00abe7;
 	--border-color: #3a3d42;
 	--input-border-color: #555960;
@@ -193,21 +195,11 @@ h1 {
 	color: var(--text-color);
 }
 
-/* The GitHub mark spans its whole view box, whereas the theme icons span 20 of the 24 units of theirs, so the theme icons are drawn in a 1.2rem box for both to measure 1rem across: */
-.source-link svg {
+.source-link svg,
+.theme-toggle svg {
 	width: 1rem;
 	height: 1rem;
 	fill: currentColor;
-}
-
-.theme-toggle svg {
-	width: 1.2rem;
-	height: 1.2rem;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
 }
 
 .main {
@@ -320,13 +312,9 @@ h1 {
 
 .dropdown .caret {
 	flex: none;
-	width: 1rem;
-	height: 1rem;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
 }
 
 .dropdown-list {
