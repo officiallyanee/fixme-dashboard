@@ -58,7 +58,7 @@ and open <http://127.0.0.1:8080>.
 
 ## Notes
 
--   Annotations having the same keyword and text are grouped into a single row. To list every annotation separately, select "List all".
+-   Annotations having the same keyword and text are grouped into a single row.
 -   Filters are stored in the URL. To share a filtered list, copy the address (e.g., `?tag=FIXME&area=BLAS`).
 -   Ages are resolved using `git blame` and require the full [stdlib][stdlib] commit history. To speed up `git blame`, extraction writes a commit-graph file to the scanned repository (as `git gc` does). This does not change the repository's history or files.
 -   Code is highlighted using [highlight.js][highlight-js], with colors matching the [stdlib][stdlib] API documentation.

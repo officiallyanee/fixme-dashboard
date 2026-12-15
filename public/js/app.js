@@ -24,7 +24,6 @@
 
 	// VARIABLES //
 
-	var THEME_STORAGE_KEY;
 	var PAGE_SIZE;
 	var DATA_URL;
 	var state;
@@ -32,7 +31,6 @@
 	var ns;
 
 	ns = window.stdlibAnnotations;
-	THEME_STORAGE_KEY = 'stdlib-annotations-theme';
 	DATA_URL = './data/annotations.json';
 	PAGE_SIZE = 100;
 	state = ns.state;
@@ -40,31 +38,6 @@
 
 
 	// FUNCTIONS //
-
-	/**
-	* Applies a light or dark theme.
-	*
-	* @private
-	* @param {string} theme - `'light'` or `'dark'`
-	*/
-	function applyTheme( theme ) {
-		document.documentElement.setAttribute( 'data-theme', theme );
-		dom.themeToggle.textContent = ( theme === 'dark' ) ? 'light' : 'dark';
-	}
-
-	/**
-	* Saves an explicitly chosen theme.
-	*
-	* @private
-	* @param {string} theme - `'light'` or `'dark'`
-	*/
-	function saveTheme( theme ) {
-		try {
-			window.localStorage.setItem( THEME_STORAGE_KEY, theme );
-		} catch ( err ) { // eslint-disable-line no-unused-vars
-			// Ignore storage errors in restricted environments.
-		}
-	}
 
 	/**
 	* Applies filters and renders the current page.
@@ -182,14 +155,6 @@
 	* @private
 	*/
 	function bindEvents() {
-		dom.themeToggle.addEventListener( 'click', function onToggle() {
-			var theme;
-
-			theme = document.documentElement.getAttribute( 'data-theme' );
-			theme = ( theme === 'dark' ) ? 'light' : 'dark';
-			applyTheme( theme );
-			saveTheme( theme );
-		});
 		dom.tags.addEventListener( 'click', function onTag( e ) {
 			var el;
 
@@ -209,9 +174,6 @@
 		});
 		dom.sortSelect.addEventListener( 'change', function onSort() {
 			setFilter( 'sort', dom.sortSelect.value );
-		});
-		dom.viewSelect.addEventListener( 'change', function onView() {
-			setFilter( 'view', dom.viewSelect.value );
 		});
 		dom.prev.addEventListener( 'click', function onPrevious() {
 			movePage( -1 );
@@ -273,7 +235,7 @@
 			dom.areaSelect.value = state.area;
 			dom.ageSelect.value = state.age;
 			dom.sortSelect.value = state.sort;
-			dom.viewSelect.value = state.view;
+			ns.refreshDropdowns();
 			update();
 		}
 
@@ -304,13 +266,11 @@
 	* @private
 	*/
 	function init() {
-		dom.themeToggle = document.getElementById( 'theme-toggle' );
 		dom.tags = document.getElementById( 'tags' );
 		dom.search = document.getElementById( 'filter-search' );
 		dom.areaSelect = document.getElementById( 'filter-area' );
 		dom.ageSelect = document.getElementById( 'filter-age' );
 		dom.sortSelect = document.getElementById( 'filter-sort' );
-		dom.viewSelect = document.getElementById( 'filter-view' );
 		dom.list = document.getElementById( 'annotations' );
 		dom.pagination = document.getElementById( 'pagination' );
 		dom.prev = document.getElementById( 'prev-page' );
@@ -319,7 +279,6 @@
 		dom.snapshot = document.getElementById( 'snapshot' );
 		dom.status = document.getElementById( 'status' );
 
-		applyTheme( document.documentElement.getAttribute( 'data-theme' ) );
 		ns.readQueryParams();
 		bindEvents();
 		loadData();

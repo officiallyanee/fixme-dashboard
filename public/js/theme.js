@@ -17,21 +17,113 @@
 */
 
 /**
-* Applies the saved or preferred color theme before the page renders, so that the page does not flash the wrong theme.
+* Applies the color theme before the page renders, so that the page does not flash the wrong theme, and handles the theme menu.
+*
+* ## Notes
+*
+* -   Unless a theme has been explicitly chosen, the page follows the operating system setting, including when the setting changes.
 */
 (function mainWrapper() {
 	'use strict';
 
-	var theme;
+	// VARIABLES //
 
-	// Apply the theme before the page renders in order to avoid a flash of the wrong theme:
-	try {
-		theme = window.localStorage.getItem( 'stdlib-annotations-theme' );
-	} catch ( err ) { // eslint-disable-line no-unused-vars
-		// Ignore storage errors in restricted environments.
+	var STORAGE_KEY;
+	var DARK_QUERY;
+	var choice;
+
+	STORAGE_KEY = 'stdlib-annotations-theme';
+	DARK_QUERY = '(prefers-color-scheme: dark)';
+
+
+	// FUNCTIONS //
+
+	/**
+	* Returns the saved theme choice, defaulting to following the operating system setting.
+	*
+	* @private
+	* @returns {string} `'auto'`, `'light'`, or `'dark'`
+	*/
+	function readChoice() {
+		var value;
+
+		try {
+			value = window.localStorage.getItem( STORAGE_KEY );
+		} catch ( err ) { // eslint-disable-line no-unused-vars
+			// Ignore storage errors in restricted environments.
+		}
+		return ( value === 'light' || value === 'dark' ) ? value : 'auto';
 	}
-	if ( !theme && window.matchMedia && window.matchMedia( '(prefers-color-scheme: dark)' ).matches ) {
-		theme = 'dark';
+
+	/**
+	* Saves a theme choice, forgetting any explicit choice when following the operating system setting.
+	*
+	* @private
+	* @param {string} value - `'auto'`, `'light'`, or `'dark'`
+	*/
+	function saveChoice( value ) {
+		try {
+			if ( value === 'auto' ) {
+				window.localStorage.removeItem( STORAGE_KEY );
+			} else {
+				window.localStorage.setItem( STORAGE_KEY, value );
+			}
+		} catch ( err ) { // eslint-disable-line no-unused-vars
+			// Ignore storage errors in restricted environments.
+		}
 	}
-	document.documentElement.setAttribute( 'data-theme', ( theme === 'dark' ) ? 'dark' : 'light' );
+
+	/**
+	* Applies a theme choice to the page.
+	*
+	* @private
+	* @param {string} value - `'auto'`, `'light'`, or `'dark'`
+	*/
+	function apply( value ) {
+		choice = value;
+		if ( value === 'auto' ) {
+			value = ( window.matchMedia && window.matchMedia( DARK_QUERY ).matches ) ? 'dark' : 'light';
+		}
+		document.documentElement.setAttribute( 'data-theme', value );
+	}
+
+	/**
+	* Updates the page when the operating system setting changes, unless a theme has been explicitly chosen.
+	*
+	* @private
+	*/
+	function onSystemChange() {
+		if ( choice === 'auto' ) {
+			apply( 'auto' );
+		}
+	}
+
+	/**
+	* Binds the theme menu once the page has loaded.
+	*
+	* @private
+	*/
+	function onReady() {
+		var select;
+		var media;
+
+		select = document.getElementById( 'theme-select' );
+		select.value = choice;
+		select.addEventListener( 'change', function onChange() {
+			apply( select.value );
+			saveChoice( select.value );
+		});
+		if ( window.matchMedia ) {
+			media = window.matchMedia( DARK_QUERY );
+			if ( media.addEventListener ) {
+				media.addEventListener( 'change', onSystemChange );
+			}
+		}
+	}
+
+
+	// MAIN //
+
+	apply( readChoice() );
+	document.addEventListener( 'DOMContentLoaded', onReady );
 })();

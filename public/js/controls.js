@@ -55,7 +55,6 @@
 		state.age = params.get( 'age' ) || '';
 		state.q = params.get( 'q' ) || '';
 		state.sort = params.get( 'sort' ) || 'newest';
-		state.view = params.get( 'view' ) || '';
 		page = parseInt( params.get( 'page' ) || '1', 10 );
 		state.page = ( page > 0 ) ? page : 1;
 	}
@@ -75,9 +74,6 @@
 		}
 		if ( !ns.hasOption( dom.sortSelect, state.sort ) ) {
 			state.sort = 'newest';
-		}
-		if ( !ns.hasOption( dom.viewSelect, state.view ) ) {
-			state.view = '';
 		}
 		if ( !meta.ageEnabled || !ns.hasOption( dom.ageSelect, state.age ) ) {
 			state.age = '';
@@ -119,9 +115,6 @@
 		}
 		if ( state.sort && state.sort !== 'newest' ) {
 			params.set( 'sort', state.sort );
-		}
-		if ( state.view ) {
-			params.set( 'view', state.view );
 		}
 		if ( state.page > 1 ) {
 			params.set( 'page', String( state.page ) );
@@ -207,7 +200,7 @@
 		tags = [ '' ].concat( state.dataset.meta.keywords );
 		dom.tags.innerHTML = '';
 		for ( i = 0; i < tags.length; i++ ) {
-			el = ns.createEl( 'button', 'tag', tags[ i ] || 'All' );
+			el = ns.createEl( 'button', 'tag', tags[ i ] || 'ALL' );
 			el.type = 'button';
 			el.setAttribute( 'data-tag', tags[ i ] );
 			el.setAttribute( 'aria-pressed', String( tags[ i ] === state.tag ) );
@@ -270,7 +263,7 @@
 	}
 
 	/**
-	* Groups sorted annotations into rows, placing annotations having the same tag and text in a single row unless every annotation should be listed separately.
+	* Groups sorted annotations into rows, placing annotations having the same tag and text in a single row.
 	*
 	* ## Notes
 	*
@@ -291,7 +284,7 @@
 		idx = {};
 		for ( i = 0; i < items.length; i++ ) {
 			key = items[ i ].tag + '\n' + items[ i ].text;
-			if ( state.view === 'all' || !items[ i ].text || !ns.hasOwn( idx, key ) ) {
+			if ( !items[ i ].text || !ns.hasOwn( idx, key ) ) {
 				idx[ key ] = rows.length;
 				rows.push( [ items[ i ] ] );
 			} else {

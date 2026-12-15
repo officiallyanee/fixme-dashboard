@@ -24,6 +24,7 @@ html[data-theme="light"] {
 	--background-color: #ffffff;
 	--text-color: #000000;
 	--muted-color: #606060;
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23606060' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M16 16l5.5 5.5'/%3E%3C/svg%3E");
 	--link-color: #4078c0;
 	--border-color: #eeeeee;
 	--input-border-color: #dddddd;
@@ -49,6 +50,7 @@ html[data-theme="dark"] {
 	--background-color: #222426;
 	--text-color: #f5f7f7;
 	--muted-color: #b5b5b5;
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b5b5b5' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M16 16l5.5 5.5'/%3E%3C/svg%3E");
 	--link-color: #00abe7;
 	--border-color: #3a3d42;
 	--input-border-color: #555960;
@@ -180,8 +182,21 @@ h1 {
 	color: inherit;
 }
 
-.top-nav-links button:hover {
-	text-decoration: underline;
+.source-link {
+	display: flex;
+	align-items: center;
+}
+
+.source-link:hover,
+.dropdown-icon .dropdown-button:hover {
+	color: var(--text-color);
+}
+
+/* The GitHub mark spans its whole view box, so it measures 1rem across, the same as the dropdown icons (see below): */
+.source-link svg {
+	width: 1rem;
+	height: 1rem;
+	fill: currentColor;
 }
 
 .main {
@@ -227,7 +242,7 @@ h1 {
 
 .count {
 	margin-left: 0.4rem;
-	font-size: 0.85em;
+	font-size: 0.75em;
 	color: var(--muted-color);
 }
 
@@ -238,7 +253,7 @@ h1 {
 }
 
 .filters input,
-.filters select {
+.filters .dropdown-button {
 	min-width: 0;
 	height: 2.25rem;
 	padding: 0 0.6rem;
@@ -249,11 +264,115 @@ h1 {
 }
 
 .filters input {
-	flex: 1 1 14rem;
+	flex: 1 1 10rem;
+	padding-left: 2rem;
+	background-image: var(--search-icon);
+	background-repeat: no-repeat;
+	background-position: left 0.65rem center;
 }
 
-.filters select {
+.filters .dropdown {
 	flex: 0 1 8.5rem;
+	min-width: 0;
+}
+
+.filters .dropdown-button {
+	padding-right: 0.75rem;
+}
+
+/*
+* Dropdowns (see `js/dropdown.js`).
+*/
+
+.dropdown {
+	position: relative;
+}
+
+.dropdown select {
+	display: none;
+}
+
+.dropdown-button {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+.dropdown-label {
+	flex: 1;
+	overflow: hidden;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Icons span 20 of the 24 units of their view box, so a 1.2rem box draws them 1rem across: */
+.dropdown .icon {
+	flex: none;
+	width: 1.2rem;
+	height: 1.2rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.dropdown .caret {
+	width: 1rem;
+	height: 1rem;
+}
+
+.dropdown-icon .dropdown-button {
+	gap: 0.15rem;
+}
+
+.dropdown-list {
+	position: absolute;
+	z-index: 1;
+	top: calc(100% + 0.35rem);
+	left: 0;
+	min-width: 100%;
+	max-height: 18rem;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0.3rem 0;
+	border: 1px solid var(--input-border-color);
+	border-radius: 3px;
+	background-color: var(--background-color);
+	box-shadow: 0 4px 12px var(--shadow-color);
+	color: var(--text-color);
+	font-size: 0.9rem;
+	list-style: none;
+}
+
+/* The highlighted option shows the keyboard position, so the list box needs no outline: */
+.dropdown-list:focus {
+	outline: none;
+}
+
+.dropdown-icon .dropdown-list {
+	right: 0;
+	left: auto;
+}
+
+.dropdown-option {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.45rem 0.9rem;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.dropdown-option:hover,
+.dropdown-option.active {
+	background-color: var(--pre-background-color);
+}
+
+.dropdown-option[aria-selected="true"] {
+	color: var(--accent-color);
 }
 
 /*
@@ -543,8 +662,13 @@ code.text {
 		flex-basis: 100%;
 	}
 
-	.filters select {
-		flex: 1 1 40%;
+	/* Place the area filter on its own row, and the age and sort filters side by side below it: */
+	.filters .dropdown {
+		flex: 1 1 0;
+	}
+
+	.filters .dropdown[data-for="filter-area"] {
+		flex-basis: 100%;
 	}
 
 	.annotation {

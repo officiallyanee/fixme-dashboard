@@ -35,7 +35,6 @@
 		'dataset': null,
 		'filtered': [],
 		'sort': 'newest',
-		'view': '',
 		'refTs': 0,
 		'area': '',
 		'page': 1,
