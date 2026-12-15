@@ -47,18 +47,13 @@ concurrency:
 
 # Workflow jobs:
 jobs:
-  # Define a job for extracting annotations and deploying the static dashboard:
-  extract_and_deploy:
+  # Define a job for extracting annotations and uploading the static dashboard:
+  extract:
     # Define a display name:
-    name: 'Extract & Deploy to GitHub Pages'
+    name: 'Extract annotations'
 
     # Define the type of virtual host machine:
     runs-on: ubuntu-latest
-
-    # Define environment:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     # Define the sequence of job steps...
     steps:
@@ -147,6 +142,24 @@ jobs:
           path: './public'
         timeout-minutes: 5
 
+  # Define a job for deploying the uploaded dashboard (a separate job ensures that the uploaded artifact is available before deploying):
+  deploy:
+    # Define a display name:
+    name: 'Deploy to GitHub Pages'
+
+    # Wait for the uploaded artifact:
+    needs: extract
+
+    # Define the type of virtual host machine:
+    runs-on: ubuntu-latest
+
+    # Define environment:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    # Define the sequence of job steps...
+    steps:
       # Deploy to GitHub Pages:
       - name: 'Deploy to GitHub Pages'
         id: deployment
