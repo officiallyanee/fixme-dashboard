@@ -129,7 +129,7 @@ Copyright &copy; 2026. The Stdlib [Authors][stdlib-authors].
 
 [stdlib-authors]: https://github.com/stdlib-js/stdlib/graphs/contributors
 
-[stdlib-license]: https://raw.githubusercontent.com/stdlib-js/fixme-dashboard/main/LICENSE
+[stdlib-license]: https://raw.githubusercontent.com/stdlib-js/www-fixme-dashboard/main/LICENSE
 
 </section>
 

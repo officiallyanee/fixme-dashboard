@@ -266,7 +266,7 @@
 		if ( newest.touchedTs ) {
 			el.appendChild( createAge( newest ) );
 		}
-		el.appendChild( ns.createEl( 'span', 'location-count', ns.formatNumber( items.length ) + ' locations' ) );
+		el.appendChild( ns.createEl( 'span', 'location-count', items.length.toLocaleString( 'en-US' ) + ' locations' ) );
 		return el;
 	}
 

@@ -1,17 +1,17 @@
 {
   "private": true,
-  "name": "www-annotations-proto",
+  "name": "www-fixme-dashboard",
   "version": "0.0.0",
   "description": "Dashboard for source code annotations in stdlib.",
   "license": "Apache-2.0",
   "author": {
     "name": "The Stdlib Authors",
-    "url": "https://github.com/stdlib-js/fixme-dashboard/graphs/contributors"
+    "url": "https://github.com/stdlib-js/www-fixme-dashboard/graphs/contributors"
   },
   "contributors": [
     {
       "name": "The Stdlib Authors",
-      "url": "https://github.com/stdlib-js/fixme-dashboard/graphs/contributors"
+      "url": "https://github.com/stdlib-js/www-fixme-dashboard/graphs/contributors"
     }
   ],
   "scripts": {
@@ -22,9 +22,9 @@
   "main": "",
   "repository": {
     "type": "git",
-    "url": "git://github.com/stdlib-js/fixme-dashboard.git"
+    "url": "git://github.com/stdlib-js/www-fixme-dashboard.git"
   },
-  "homepage": "https://github.com/stdlib-js/fixme-dashboard",
+  "homepage": "https://github.com/stdlib-js/www-fixme-dashboard",
   "keywords": [
     "stdlib",
     "stdlib-js",
@@ -38,7 +38,7 @@
     "annotations"
   ],
   "bugs": {
-    "url": "https://github.com/stdlib-js/fixme-dashboard/issues"
+    "url": "https://github.com/stdlib-js/www-fixme-dashboard/issues"
   },
   "dependencies": {
     "highlight.js": "11.12.0"

@@ -143,10 +143,10 @@
 		for ( i = 0; i < state.filtered.length; i++ ) {
 			count += state.filtered[ i ].length;
 		}
-		dom.status.textContent = ( count === 1 ) ? '1 annotation' : ns.formatNumber( count ) + ' annotations';
+		dom.status.textContent = ( count === 1 ) ? '1 annotation' : count.toLocaleString( 'en-US' ) + ' annotations';
 
 		dom.pagination.hidden = ( max === 1 );
-		dom.range.textContent = ns.formatNumber( start+1 ) + '–' + ns.formatNumber( end ) + ' of ' + ns.formatNumber( state.filtered.length );
+		dom.range.textContent = ( start+1 ).toLocaleString( 'en-US' ) + '–' + end.toLocaleString( 'en-US' ) + ' of ' + state.filtered.length.toLocaleString( 'en-US' );
 		dom.prev.disabled = ( state.page === 1 );
 		dom.next.disabled = ( state.page === max );
 	}
@@ -289,6 +289,9 @@
 			msg = 'Unable to load annotations (' + err.message + ').';
 			dom.list.innerHTML = '';
 			dom.list.appendChild( ns.createEl( 'li', 'message', msg ) );
+
+			// Announce the error to screen readers, as the list itself is not announced:
+			dom.status.textContent = msg;
 		}
 	}
 
@@ -301,20 +304,20 @@
 	* @private
 	*/
 	function init() {
-		dom.themeToggle = ns.byId( 'theme-toggle' );
-		dom.tags = ns.byId( 'tags' );
-		dom.search = ns.byId( 'filter-search' );
-		dom.areaSelect = ns.byId( 'filter-area' );
-		dom.ageSelect = ns.byId( 'filter-age' );
-		dom.sortSelect = ns.byId( 'filter-sort' );
-		dom.viewSelect = ns.byId( 'filter-view' );
-		dom.list = ns.byId( 'annotations' );
-		dom.pagination = ns.byId( 'pagination' );
-		dom.prev = ns.byId( 'prev-page' );
-		dom.range = ns.byId( 'page-range' );
-		dom.next = ns.byId( 'next-page' );
-		dom.snapshot = ns.byId( 'snapshot' );
-		dom.status = ns.byId( 'status' );
+		dom.themeToggle = document.getElementById( 'theme-toggle' );
+		dom.tags = document.getElementById( 'tags' );
+		dom.search = document.getElementById( 'filter-search' );
+		dom.areaSelect = document.getElementById( 'filter-area' );
+		dom.ageSelect = document.getElementById( 'filter-age' );
+		dom.sortSelect = document.getElementById( 'filter-sort' );
+		dom.viewSelect = document.getElementById( 'filter-view' );
+		dom.list = document.getElementById( 'annotations' );
+		dom.pagination = document.getElementById( 'pagination' );
+		dom.prev = document.getElementById( 'prev-page' );
+		dom.range = document.getElementById( 'page-range' );
+		dom.next = document.getElementById( 'next-page' );
+		dom.snapshot = document.getElementById( 'snapshot' );
+		dom.status = document.getElementById( 'status' );
 
 		applyTheme( document.documentElement.getAttribute( 'data-theme' ) );
 		ns.readQueryParams();

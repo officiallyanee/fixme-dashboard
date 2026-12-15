@@ -49,17 +49,6 @@
 	// FUNCTIONS //
 
 	/**
-	* Queries a single DOM element by ID.
-	*
-	* @private
-	* @param {string} id - element identifier
-	* @returns {(Element|null)} DOM element
-	*/
-	function byId( id ) {
-		return document.getElementById( id );
-	}
-
-	/**
 	* Creates a DOM element with optional class name and text content.
 	*
 	* @private
@@ -98,17 +87,6 @@
 		el.target = '_blank';
 		el.rel = 'noopener noreferrer';
 		return el;
-	}
-
-	/**
-	* Formats an integer with locale thousands separators.
-	*
-	* @private
-	* @param {number} n - integer value
-	* @returns {string} formatted number
-	*/
-	function formatNumber( n ) {
-		return Number( n || 0 ).toLocaleString();
 	}
 
 	/**
@@ -189,10 +167,8 @@
 	ns.REPO_URL = REPO_URL;
 	ns.state = state;
 	ns.dom = dom;
-	ns.byId = byId;
 	ns.createEl = createEl;
 	ns.createLink = createLink;
-	ns.formatNumber = formatNumber;
 	ns.formatDisplayLocation = formatDisplayLocation;
 	ns.buildSourceUrl = buildSourceUrl;
 	ns.hasOption = hasOption;

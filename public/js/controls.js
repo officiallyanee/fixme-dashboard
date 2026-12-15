@@ -132,17 +132,6 @@
 	}
 
 	/**
-	* Returns the key used to sort an area label alphabetically, ignoring the `@stdlib/` prefix and case.
-	*
-	* @private
-	* @param {string} label - area label
-	* @returns {string} sort key
-	*/
-	function areaSortKey( label ) {
-		return label.replace( /^@stdlib\//, '' ).toLowerCase();
-	}
-
-	/**
 	* Appends an option for each label in a count map, sorted alphabetically.
 	*
 	* @private
@@ -159,8 +148,9 @@
 			var ka;
 			var kb;
 
-			ka = areaSortKey( a );
-			kb = areaSortKey( b );
+			// Ignore the `@stdlib/` prefix and case so scoped areas interleave alphabetically with other areas:
+			ka = a.replace( /^@stdlib\//, '' ).toLowerCase();
+			kb = b.replace( /^@stdlib\//, '' ).toLowerCase();
 			if ( ka !== kb ) {
 				return ( ka < kb ) ? -1 : 1;
 			}
@@ -208,6 +198,7 @@
 	*/
 	function renderTags( counts, total ) {
 		var focused;
+		var count;
 		var tags;
 		var el;
 		var i;
@@ -220,7 +211,8 @@
 			el.type = 'button';
 			el.setAttribute( 'data-tag', tags[ i ] );
 			el.setAttribute( 'aria-pressed', String( tags[ i ] === state.tag ) );
-			el.appendChild( ns.createEl( 'span', 'count', ns.formatNumber( ( tags[ i ] ) ? counts[ tags[ i ] ] : total ) ) );
+			count = ( tags[ i ] ) ? ( counts[ tags[ i ] ] || 0 ) : total;
+			el.appendChild( ns.createEl( 'span', 'count', count.toLocaleString( 'en-US' ) ) );
 			dom.tags.appendChild( el );
 			if ( focused && tags[ i ] === state.tag ) {
 				el.focus();
