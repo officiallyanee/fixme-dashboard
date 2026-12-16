@@ -96,7 +96,7 @@
 	}
 
 	/**
-	* Creates a tag label and toggles the surrounding source code whenever a list item is clicked.
+	* Creates a toggle button and shows or hides expandable content whenever a list item is clicked.
 	*
 	* @private
 	* @param {Element} parent - list item

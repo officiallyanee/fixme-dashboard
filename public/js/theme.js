@@ -21,8 +21,8 @@
 *
 * ## Notes
 *
-* -   Unless a theme has been explicitly chosen, the page follows the operating system setting, including when the setting changes.
-* -   The toggle cycles through following the operating system setting, the opposite theme, and the same theme as the operating system setting, so that the first click always changes how the page looks.
+* -   Unless a theme is chosen explicitly, the page follows the operating system setting, including when it changes.
+* -   The toggle cycles through system, opposite, and OS-matching themes so the first click always changes the page's appearance.
 */
 (function mainWrapper() {
 	'use strict';

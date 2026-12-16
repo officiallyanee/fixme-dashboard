@@ -21,9 +21,9 @@
 *
 * ## Notes
 *
-* -   Each select element inside a `.dropdown` element is replaced by a button and a list box. The select element remains the source of truth: choosing an option sets the select element's value and fires a `change` event on it.
-* -   The `.dropdown` elements are part of the page's HTML, rather than created here, so that the page has the same layout before and after this script runs.
-* -   Setting a select element's value or options programmatically does not fire an event, so callers must then call `refreshDropdowns()`.
+* -   Each select inside `.dropdown` stays in sync as the source of truth: picking an option updates its value and dispatches a `change` event.
+* -   The `.dropdown` wrappers live in HTML so layout does not shift before this script runs.
+* -   After changing a select's value or options in code, call `ns.refreshDropdowns()`.
 */
 (function mainWrapper() {
 	'use strict';
