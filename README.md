@@ -63,6 +63,7 @@ and open <http://127.0.0.1:8080>.
 -   Ages are resolved using `git blame` and require the full [stdlib][stdlib] commit history. To speed up `git blame`, extraction writes a commit-graph file to the scanned repository (as `git gc` does). This does not change the repository's history or files.
 -   Code is highlighted using [highlight.js][highlight-js], with colors matching the [stdlib][stdlib] API documentation.
 -   The dashboard is rebuilt and deployed to GitHub Pages daily and on every push to `main`. To deploy a fork, set the GitHub Pages source to "GitHub Actions" in the repository settings.
+-   Icons are from [Google Material Icons][material-icons], licensed under the Apache License, Version 2.0. The GitHub mark is a trademark of GitHub, Inc. and is used as a link to the source repository, as permitted by the [GitHub logo guidelines][github-logos].
 
 </section>
 
@@ -117,7 +118,7 @@ See [LICENSE][stdlib-license].
 
 ## Copyright
 
-Copyright &copy; 2026. The Stdlib [Authors][stdlib-authors].
+Copyright &copy; 2016-2026. The Stdlib [Authors][stdlib-authors].
 
 <!-- Section for all links. Make sure to keep an empty line after the `section` element and another before the `/section` close. -->
 
@@ -126,6 +127,10 @@ Copyright &copy; 2026. The Stdlib [Authors][stdlib-authors].
 [stdlib]: https://github.com/stdlib-js/stdlib
 
 [highlight-js]: https://github.com/highlightjs/highlight.js
+
+[material-icons]: https://github.com/google/material-design-icons
+
+[github-logos]: https://github.com/logos
 
 [stdlib-authors]: https://github.com/stdlib-js/stdlib/graphs/contributors
 

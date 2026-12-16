@@ -34,7 +34,6 @@
 	var LABELS;
 	var button;
 	var choice;
-	var ICONS;
 
 	STORAGE_KEY = 'stdlib-annotations-theme';
 	DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -42,11 +41,6 @@
 		'auto': 'Theme: system',
 		'light': 'Theme: light',
 		'dark': 'Theme: dark'
-	};
-	ICONS = {
-		'auto': '#icon-system',
-		'light': '#icon-light',
-		'dark': '#icon-dark'
 	};
 
 
@@ -116,16 +110,20 @@
 	/**
 	* Applies a theme choice to the page and to the toggle.
 	*
+	* ## Notes
+	*
+	* -   The choice is also set on the root element, so that the toggle shows the icon for the choice as soon as it renders (see the styles for `.theme-toggle`).
+	*
 	* @private
 	* @param {string} value - `'auto'`, `'light'`, or `'dark'`
 	*/
 	function apply( value ) {
 		choice = value;
+		document.documentElement.setAttribute( 'data-theme-choice', value );
 		document.documentElement.setAttribute( 'data-theme', ( value === 'auto' ) ? systemTheme() : value );
 		if ( button ) {
 			button.setAttribute( 'aria-label', LABELS[ value ] );
 			button.setAttribute( 'title', LABELS[ value ] );
-			button.querySelector( 'use' ).setAttribute( 'href', ICONS[ value ] );
 		}
 	}
 

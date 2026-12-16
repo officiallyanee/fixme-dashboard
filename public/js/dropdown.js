@@ -21,7 +21,8 @@
 *
 * ## Notes
 *
-* -   Each select element having a `data-dropdown` attribute is replaced by a button and a list box. The select element remains the source of truth: choosing an option sets the select element's value and fires a `change` event on it.
+* -   Each select element inside a `.dropdown` element is replaced by a button and a list box. The select element remains the source of truth: choosing an option sets the select element's value and fires a `change` event on it.
+* -   The `.dropdown` elements are part of the page's HTML, rather than created here, so that the page has the same layout before and after this script runs.
 * -   Setting a select element's value or options programmatically does not fire an event, so callers must then call `refreshDropdowns()`.
 */
 (function mainWrapper() {
@@ -255,14 +256,13 @@
 
 		dd = {
 			'select': select,
-			'wrapper': ns.createEl( 'div', 'dropdown' ),
+			'wrapper': select.parentNode,
 			'button': ns.createEl( 'button', 'dropdown-button' ),
 			'list': ns.createEl( 'ul', 'dropdown-list' ),
 			'active': 0,
 			'query': '',
 			'timer': null
 		};
-		dd.wrapper.setAttribute( 'data-for', select.id );
 		dd.button.type = 'button';
 		dd.button.setAttribute( 'aria-haspopup', 'listbox' );
 		dd.button.setAttribute( 'aria-expanded', 'false' );
@@ -273,9 +273,8 @@
 		dd.list.setAttribute( 'aria-label', select.getAttribute( 'aria-label' ) );
 		dd.button.setAttribute( 'aria-controls', dd.list.id );
 
-		// Keep the select element, hidden, inside the dropdown, so that its value and events remain available:
-		select.parentNode.insertBefore( dd.wrapper, select );
-		dd.wrapper.appendChild( select );
+		// Hide the select element, keeping it in the page, so that its value and events remain available:
+		dd.wrapper.classList.add( 'enhanced' );
 		dd.wrapper.appendChild( dd.button );
 		dd.wrapper.appendChild( dd.list );
 
@@ -332,7 +331,7 @@
 	function onReady() {
 		var selects;
 
-		selects = document.querySelectorAll( 'select[data-dropdown]' );
+		selects = document.querySelectorAll( '.dropdown > select' );
 		dropdowns = Array.prototype.map.call( selects, enhance );
 	}
 

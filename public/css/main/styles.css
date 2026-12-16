@@ -202,6 +202,17 @@ h1 {
 	fill: currentColor;
 }
 
+/* Show only the icon for the theme choice, which `js/theme.js` sets before the page renders: */
+.theme-toggle svg {
+	display: none;
+}
+
+html[data-theme-choice="auto"] .theme-toggle .icon-system,
+html[data-theme-choice="light"] .theme-toggle .icon-light,
+html[data-theme-choice="dark"] .theme-toggle .icon-dark {
+	display: block;
+}
+
 .main {
 	padding-top: 2.5rem;
 }
@@ -226,6 +237,9 @@ h1 {
 	flex-wrap: wrap;
 	gap: 0.25rem 1.5rem;
 	margin-bottom: 1rem;
+
+	/* Reserve the height of a row of tags (line height, padding, and border), as tags are only added once the data loads, so that the page does not shift down when they appear: */
+	min-height: calc(1.5em + 0.5rem + 2px);
 }
 
 .tag {
@@ -256,6 +270,7 @@ h1 {
 }
 
 .filters input,
+.filters select,
 .filters .dropdown-button {
 	min-width: 0;
 	height: 2.25rem;
@@ -279,8 +294,15 @@ h1 {
 	min-width: 0;
 }
 
+/* Draw a select element like the button which replaces it (see below), so that the page does not shift when the button appears: */
+.filters select,
 .filters .dropdown-button {
+	width: 100%;
 	padding-right: 0.75rem;
+}
+
+.filters select {
+	appearance: none;
 }
 
 /*
@@ -291,7 +313,7 @@ h1 {
 	position: relative;
 }
 
-.dropdown select {
+.dropdown.enhanced select {
 	display: none;
 }
 
