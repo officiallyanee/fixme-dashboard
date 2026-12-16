@@ -242,6 +242,7 @@
 			return;
 		}
 		e.preventDefault();
+		e.stopPropagation();
 	}
 
 	/**
@@ -319,22 +320,6 @@
 		dropdowns.forEach( render );
 	}
 
-	/**
-	* Replaces the native menus of select elements once the page has loaded.
-	*
-	* ## Notes
-	*
-	* -   Waiting for the page to load allows other scripts to first set the initial values of select elements (e.g., the saved theme).
-	*
-	* @private
-	*/
-	function onReady() {
-		var selects;
-
-		selects = document.querySelectorAll( '.dropdown > select' );
-		dropdowns = Array.prototype.map.call( selects, enhance );
-	}
-
 
 	// EXPORTS //
 
@@ -343,5 +328,17 @@
 
 	// MAIN //
 
-	document.addEventListener( 'DOMContentLoaded', onReady );
+	/**
+	* Replaces the native menus of select elements.
+	*
+	* @private
+	*/
+	function init() {
+		var selects;
+
+		selects = document.querySelectorAll( '.dropdown > select' );
+		dropdowns = Array.prototype.map.call( selects, enhance );
+	}
+
+	init();
 })();
