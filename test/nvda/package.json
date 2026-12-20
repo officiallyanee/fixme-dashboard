@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "name": "www-fixme-dashboard-nvda",
+  "version": "0.0.0",
+  "description": "NVDA screen reader tests for the dashboard.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@guidepup/guidepup": "0.41.0",
+    "@guidepup/playwright": "0.22.0",
+    "@playwright/test": "1.66.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

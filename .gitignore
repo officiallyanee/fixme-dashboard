@@ -24,6 +24,8 @@
 ###############
 /_stdlib/
 build/
+/test/nvda/playwright-report/
+/test/nvda/test-results/
 
 # Compiled source #
 ###################
@@ -94,6 +96,7 @@ Desktop.ini
 # Node.js #
 ###########
 /node_modules/
+/test/nvda/node_modules/
 pids
 *.pid
 *.seed

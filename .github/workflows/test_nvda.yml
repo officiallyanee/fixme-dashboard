@@ -1,0 +1,122 @@
+#/
+# @license Apache-2.0
+#
+# Copyright (c) 2026 The Stdlib Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#/
+
+
+# Workflow name:
+name: test_nvda
+
+# Workflow triggers:
+on:
+  # Run on pushes which change the dashboard or these tests:
+  push:
+    paths:
+      - 'public/**'
+      - 'test/nvda/**'
+      - '.github/workflows/test_nvda.yml'
+
+  # Allow manually running this workflow from the Actions tab:
+  workflow_dispatch:
+
+# Workflow permissions:
+permissions:
+  contents: read
+
+# Workflow jobs:
+jobs:
+  # Define a job for checking what NVDA says on the dashboard:
+  test:
+    # Define a display name:
+    name: 'Test with NVDA'
+
+    # Define the type of virtual host machine (NVDA runs only on Windows):
+    runs-on: windows-2025
+
+    # Use Bash for every step, rather than PowerShell:
+    defaults:
+      run:
+        shell: bash
+
+    # Define the sequence of job steps...
+    steps:
+      # Checkout the dashboard repository:
+      - name: 'Checkout dashboard repository'
+        # Pin action to full length commit SHA
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # Fetch only the latest commit:
+          fetch-depth: 1
+
+          # Do not persist credentials in git config:
+          persist-credentials: false
+        timeout-minutes: 10
+
+      # Setup Node.js environment:
+      - name: 'Setup Node.js'
+        # Pin action to full length commit SHA
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          # Specify Node.js version (Guidepup requires Node.js 24 or later):
+          node-version: '24'
+        timeout-minutes: 5
+
+      # Prepare Windows for screen reader automation:
+      - name: 'Setup screen reader environment'
+        run: npx -y @guidepup/setup@0.30.0 setup --ci
+        timeout-minutes: 10
+
+      # Install test dependencies:
+      - name: 'Install dependencies'
+        working-directory: test/nvda
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
+        timeout-minutes: 10
+
+      # Install NVDA:
+      - name: 'Install NVDA'
+        working-directory: test/nvda
+        run: npx @guidepup/setup@0.30.0 install nvda
+        timeout-minutes: 10
+
+      # Download the published annotation data, rather than extracting it from stdlib:
+      - name: 'Download annotation data'
+        run: |
+          mkdir -p public/data
+          curl -fsSL https://fixme.stdlib.io/data/annotations.json -o public/data/annotations.json
+        timeout-minutes: 5
+
+      # Run the tests:
+      - name: 'Run tests'
+        working-directory: test/nvda
+        run: npm test
+        timeout-minutes: 30
+
+      # Upload the report, including what NVDA said in each test:
+      - name: 'Upload report'
+        if: always()
+        # Pin action to full length commit SHA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # Define the artifact name:
+          name: nvda-report
+
+          # Specify the paths to upload:
+          path: |
+            test/nvda/playwright-report/
+            test/nvda/test-results/
+        timeout-minutes: 5
