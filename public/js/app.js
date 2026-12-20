@@ -141,14 +141,14 @@
 		for ( i = 0; i < state.filtered.length; i++ ) {
 			count += state.filtered[ i ].length;
 		}
-		range = ( start+1 ).toLocaleString( 'en-US' ) + '–' + end.toLocaleString( 'en-US' );
+		range = ( start+1 ).toLocaleString( 'en-US' ) + '\u2013' + end.toLocaleString( 'en-US' );
 		msg = ( count === 1 ) ? '1 annotation' : count.toLocaleString( 'en-US' ) + ' annotations';
 		if ( state.filtered.length !== count ) {
 			msg += ( state.filtered.length === 1 ) ? ' in 1 result' : ' in ' + state.filtered.length.toLocaleString( 'en-US' ) + ' results';
 		}
 		if ( max > 1 ) {
 			// Spell out the range, as screen readers may read a dash literally:
-			msg += ', showing results ' + range.replace( '–', ' to ' );
+			msg += ', showing results ' + range.replace( '\u2013', ' to ' );
 		}
 
 		// Announce the matching annotations and the current page to screen readers, rather than the list itself:

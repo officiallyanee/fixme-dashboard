@@ -30,8 +30,8 @@
 
 	// VARIABLES //
 
-	var search = document.getElementById( 'filter-search' );
-	var hint = document.getElementById( 'search-shortcut' );
+	var search;
+	var hint;
 
 
 	// FUNCTIONS //
@@ -52,6 +52,8 @@
 
 	// MAIN //
 
+	search = document.getElementById( 'filter-search' );
+	hint = document.getElementById( 'search-shortcut' );
 	document.addEventListener( 'keydown', onKey );
 	if ( window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
 		hint.textContent = ( /mac|iphone|ipad/i.test( navigator.platform ) ) ? '⌘K' : 'Ctrl+K';

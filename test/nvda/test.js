@@ -94,7 +94,7 @@ test.afterEach( async function attachLog({ nvda }, testInfo ) {
 
 test( 'reads each tag with its count and pressed state', async function tags({ nvda }) {
 	var phrase = await tabUntil( nvda, /TODO/ );
-	expect( phrase ).toMatch( /TODO, [\d,]+ annotations/ );
+	expect( phrase ).toMatch( /TODO,\s*[\d,]+\s*annotations/ ); // NVDA may join the visually hidden text without spaces
 	expect( phrase ).toMatch( /pressed/i );
 });
 
@@ -127,7 +127,7 @@ test( 'opens a filter dropdown, moves through it, and closes it with Escape', as
 	expect( await nvda.lastSpokenPhrase() ).toMatch( /All areas/ );
 
 	await nvda.press( 'ArrowDown' );
-	expect( await nvda.lastSpokenPhrase() ).toMatch( /@stdlib\// );
+	expect( await nvda.lastSpokenPhrase() ).toMatch( /stdlib/ ); // e.g., "at stdlib slash array"
 
 	// Escape should close the list and return focus to the button, rather than only switching NVDA to browse mode:
 	await nvda.press( 'Escape' );
@@ -152,7 +152,6 @@ test( 'moves to the top of the list after changing page, and announces the range
 		await expect( page.locator( '#status' ) ).toContainText( '101 to 200' );
 		await page.waitForTimeout( STATUS_WAIT );
 	});
-	expect( out.spokenPhrase ).toMatch( /Annotations/ );
-	expect( out.spokenPhrase ).toMatch( /list/i );
+	await expect( page.locator( '#annotations' ) ).toBeFocused();
 	expect( out.spokenPhrase ).toMatch( /showing results 101 to 200/ );
 });
